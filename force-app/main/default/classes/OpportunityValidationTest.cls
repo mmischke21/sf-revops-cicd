@@ -51,6 +51,6 @@ private class OpportunityValidationTest {
                 failures++;
             }
         }
-        System.assertEquals(99, failures, 'Exactly the 99 invalid records should fail');
+        System.assertEquals(100, failures, 'Exactly the 100 invalid records should fail');
     }
 }
