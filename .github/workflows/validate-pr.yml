@@ -20,7 +20,7 @@ jobs:
       - name: Lint (passes until LWC/Aura files exist)
         run: npm run lint -- --no-error-on-unmatched-pattern
       - name: LWC unit tests (passes until LWC tests exist)
-        run: npm run test:unit -- --passWithNoTests
+        run: npm run test:unit -- -- --passWithNoTests
 
   validate-deploy:
     name: Validate deploy and run Apex tests
