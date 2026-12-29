@@ -1,58 +1,40 @@
-# Salesforce DX Project
+# Salesforce CI/CD with GitHub Actions
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+Release checks for Salesforce metadata. Every pull request is checked for code quality, then validated against a Salesforce org with Apex tests before it can be reviewed and merged.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+> Built by Michael Mischke, Salesforce Administrator.
 
-## Prerequisites
+## How it works
 
-Before you start, make sure you have:
+```mermaid
+flowchart LR
+  A[Change on a branch] --> B[Pull request]
+  B --> C[Formatting, lint, LWC tests]
+  C --> D[Validate against the org and run Apex tests]
+  D --> E[Review and merge]
+```
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+| Check                         | What it catches                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| Formatting and lint           | Inconsistent or risky code                                                                        |
+| LWC unit tests                | Broken components (none in the project yet)                                                       |
+| Validation deploy, Apex tests | Metadata that won't deploy, or a change that breaks a business rule. Nothing is saved in the org. |
 
-## Project Structure
+## Example change: no Closed Won without an Amount
 
-Your DX project follows this structure:
+The `Closed_Won_Requires_Amount` validation rule stops an Opportunity from being saved as Closed Won unless it has an Amount above zero, so revenue reports aren't missing won deals.
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+`OpportunityValidationTest` covers the rule: blank and zero amounts are blocked, valid deals and open deals still save, and a mixed batch of 200 records blocks only the 100 invalid ones.
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+## Setup
 
-## Get Started
+1. Log in to the org locally: `sf org login web --alias dev`
+2. Show its auth URL: `sf org auth show-sfdx-auth-url --target-org dev`
+3. In GitHub, go to **Settings → Secrets and variables → Actions** and add the URL as a repository secret named `SFDX_AUTH_URL`.
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+Treat the auth URL like a password. Anyone who has it can log in to the org.
 
-## Common Salesforce CLI Commands
+## Next steps
 
-Here are common CLI commands that you'll use the most:
-
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
-
-## Use Agentforce Vibes to Build Lightning Apps
-
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
-
-## Additional Resources
-
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-
+- Deploy to the org automatically after a merge to `main`
+- Validate in a separate sandbox or scratch org instead of one Developer Edition org
