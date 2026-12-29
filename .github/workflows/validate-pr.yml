@@ -34,8 +34,10 @@ jobs:
       - name: Install Salesforce CLI
         run: npm install -g @salesforce/cli
       - name: Authenticate to org
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
         run: |
-          echo "${{ secrets.SFDX_AUTH_URL }}" > auth.txt
+          printf '%s' "$SFDX_AUTH_URL" > auth.txt
           sf org login sfdx-url --sfdx-url-file auth.txt --alias target
           rm -f auth.txt
       - name: Validate deploy (no changes saved) and run tests
